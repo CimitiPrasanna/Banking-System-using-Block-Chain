@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Score | Banking</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/user.css">
+    <style>
+        .credit-score-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .score-display-main {
+            font-size: 3rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .score-category {
+            text-align: center;
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 20px 0;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .loan-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .loan-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .status-badge {
+            font-size: 0.8rem;
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+
+        .score-badge {
+            font-size: 1rem;
+            padding: 8px 16px;
+            border-radius: 25px;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 10px 20px;
+            color: white;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        .score-ranges {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            font-size: 0.75rem;
+            color: #666;
+            padding: 0 10px;
+        }
+
+        .range-label {
+            text-align: center;
+            flex: 1;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .table th {
+            padding: 1.25rem 1rem;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            text-align: center;
+            background-color: var(--accent-color);
+            border-collapse: collapse;
+
+        }
+
+        .badge {
+            display: inline-block;
+            padding: .35em .65em;
+            font-size: 1rem;
+            font-weight: 700;
+            line-height: 1;
+            color:rgb(240, 239, 239);
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: baseline;
+            border-radius: .25rem;
+        }
+            .page-title {
+                color: #2c3e50;
+                font-weight: 700;
+                margin-bottom: 30px;
+                text-align: center;
+            }
+
+            .section-title {
+                color: rgb(0, 0, 0);
+                font-weight: 600;
+                margin-bottom: 20px;
+                border-bottom: 2px solid #ecf0f1;
+                padding-bottom: 10px;
+            }
+
+            .no-score-container {
+                text-align: center;
+                padding: 40px;
+                background: #f8f9fa;
+                border-radius: 10px;
+                margin: 20px 0;
+            }
+
+            .loading-spinner {
+                display: none;
+                text-align: center;
+                padding: 20px;
+            }
+
+            .chart-header {
+                display: flex;
+                justify-content: between;
+                align-items: center;
+                margin-bottom: 15px;
+            }
+
+            .chart-title {
+                font-weight: 600;
+                color: #2c3e50;
+                margin: 0;
+            }
+
+            .close-chart {
+                background: none;
+                border: none;
+                font-size: 1.2rem;
+                color: #7f8c8d;
+                cursor: pointer;
+                padding: 5px;
+            }
+
+            .close-chart:hover {
+                color: #e74c3c;
+            }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-university"></i>
+                </div>
+                <h1>Banking</h1>
+            </div>
+
+            <div class="hamburger">
+                <i class="fas fa-bars"></i>
+            </div>
+
+            <ul class="nav-menu" id="navMenu">
+                <li class="nav-item">
+                    <a href="{% url 'user_dashboard' %}" class="nav-link ">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'credit_account' %}" class="nav-link">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Credit</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'transfer_amount' %}" class="nav-link">
+                        <i class="fas fa-exchange-alt"></i>
+                        <span>Transfer</span>
+                        <span class="notification-badge">3</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'check_balance' %}" class="nav-link">
+                        <i class="fas fa-search-dollar"></i>
+                        <span>Balance</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'bank_statements' %}" class="nav-link">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <span>Statements</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'loan' %}" class="nav-link">
+                        <i class="fas fa-hand-holding-usd"></i>
+                        <span>Loan</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'view_status' %}" class="nav-link">
+                        <i class="fas fa-search-dollar"></i>
+                        <span>Loan Status</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'credit_score' %}" class="nav-link active">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Credit Score</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'profile' %}" class="nav-link">
+                        <i class="fas fa-user-circle"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'transaction_history' %}" class="nav-link ">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Transaction</span>
+                    </a>
+                </li>
+                <div class="user-info">
+                    <i class="fas fa-user"></i>
+                    <span>{{user.username}}</span>
+                </div>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Header Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="page-title">
+                    <i class="fas fa-chart-line me-3"></i>Loan Credit Scores
+                </h1>
+            </div>
+        </div>
+        <div class="table-container">
+            <h2 class="section-title">
+                <i class="fas fa-list-alt me-2"></i>Loan Details
+            </h2>
+
+            {% if not loan_data %}
+            <div class="no-score-container">
+                <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                <h4>No Loan Data Available</h4>
+                <p class="text-muted">You don't have any loans to display credit scores for.</p>
+                <a href="{% url 'loan' %}" class="btn action-btn mt-2">
+                    <i class="fas fa-hand-holding-usd me-2"></i>Apply for a Loan
+                </a>
+            </div>
+            {% else %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <tr>
+                            <th><i class="fas fa-file-signature me-2"></i>Loan Name</th>
+                            <th><i class="fas fa-money-bill-wave me-2"></i>Amount</th>
+                            <th><i class="fas fa-calculator me-2"></i>Total Payable</th>
+                            <th><i class="fas fa-tag me-2"></i>Status</th>
+                            <th><i class="fas fa-chart-line me-2"></i>Credit Score</th>
+                            <th><i class="fas fa-cogs me-2"></i>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for loan in loan_data %}
+                        <tr class="loan-row">
+                            <td class="fw-bold">{{ loan.loan.loan_name }}</td>
+                            <td>₹{{ loan.loan.loan_amount|floatformat:2 }}</td>
+                            <td>₹{{ loan.loan.total_payable|floatformat:2 }}</td>
+                            <td>
+                                {% if loan.loan.status == 'APPROVED' %}
+                                <span class="badge bg-success status-badge">
+                                    <i class="fas fa-check-circle me-1"></i>Approved
+                                </span>
+                                {% elif loan.loan.status == 'PENDING' %}
+                                <span class="badge bg-warning status-badge">
+                                    <i class="fas fa-clock me-1"></i>Pending
+                                </span>
+                                {% else %}
+                                <span class="badge bg-danger status-badge">
+                                    <i class="fas fa-times-circle me-1"></i>Rejected
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if loan.credit_score == 0 %}
+                                <span class="badge bg-danger score-badge">
+                                    <i class="fas fa-exclamation-triangle me-1"></i>No Score
+                                </span>
+                                {% else %}
+                                <span class="badge score-badge" style="color:black; {{ loan.credit_score }};">
+                                    <i class="fas fa-chart-line me-1"></i>{{ loan.credit_score }}
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <button class="btn action-btn generateChartBtn" data-loan-id="{{ loan.loan.id }}">
+                                    <i class="fas fa-chart-pie me-2"></i>View Analysis
+                                </button>
+                            </td>
+                        </tr>
+
+                        <!-- Chart Container -->
+                        <tr id="chart-row-{{ loan.loan.id }}" style="display: none;">
+                            <td colspan="6">
+                                <div class="chart-container">
+                                    <div class="chart-header">
+                                        <h4 class="chart-title">
+                                            <i class="fas fa-analytics me-2"></i>
+                                            Credit Score Analysis - {{ loan.loan.loan_name }}
+                                        </h4>
+                                        <button class="close-chart" data-loan-id="{{ loan.loan.id }}">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                    <div class="loading-spinner" id="loading-{{ loan.loan.id }}">
+                                        <div class="spinner-border text-primary" role="status">
+                                            <span class="visually-hidden">Loading...</span>
+                                        </div>
+                                        <p class="mt-2">Generating chart...</p>
+                                    </div>
+                                    <canvas id="creditScoreChart-{{ loan.loan.id }}" width="400" height="400"></canvas>
+                                    <div class="score-ranges">
+                                        <div class="range-label" style="color: #e74c3c;">Poor (300-599)</div>
+                                        <div class="range-label" style="color: #f39c12;">Fair (600-699)</div>
+                                        <div class="range-label" style="color: #f1c40f;">Good (700-749)</div>
+                                        <div class="range-label" style="color: #2ecc71;">Very Good (750-799)</div>
+                                        <div class="range-label" style="color: #27ae60;">Excellent (800-850)</div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const chartInstances = {};
+            const generateChartBtns = document.querySelectorAll('.generateChartBtn');
+            const closeChartBtns = document.querySelectorAll('.close-chart');
+
+            // Generate Chart Functionality
+            generateChartBtns.forEach(button => {
+                button.addEventListener('click', function () {
+                    const loanId = this.getAttribute('data-loan-id');
+                    const canvasId = `creditScoreChart-${loanId}`;
+                    const chartRow = document.getElementById(`chart-row-${loanId}`);
+                    const loadingSpinner = document.getElementById(`loading-${loanId}`);
+
+                    // Show loading spinner
+                    loadingSpinner.style.display = 'block';
+
+                    // Hide other charts
+                    document.querySelectorAll('[id^="chart-row-"]').forEach(row => {
+                        if (row.id !== `chart-row-${loanId}`) {
+                            row.style.display = 'none';
+                        }
+                    });
+
+                    // Show current chart after a small delay for better UX
+                    setTimeout(() => {
+                        chartRow.style.display = 'table-row';
+                        loadingSpinner.style.display = 'none';
+
+                        // Get credit score
+                        const creditScoreBadge = this.closest('tr').querySelector('.badge:not(.status-badge)');
+                        let creditScore = 0;
+
+                        if (creditScoreBadge && !creditScoreBadge.textContent.includes('No Score')) {
+                            creditScore = parseInt(creditScoreBadge.textContent.match(/\d+/)[0]);
+                        }
+
+                        if (!creditScore || creditScore === 0) {
+                            alert('No credit score data available for this loan.');
+                            chartRow.style.display = 'none';
+                            return;
+                        }
+
+                        const ctx = document.getElementById(canvasId).getContext('2d');
+
+                        // Destroy existing chart
+                        if (chartInstances[loanId]) {
+                            chartInstances[loanId].destroy();
+                        }
+
+                        // Create gauge chart
+                        createCreditScoreGauge(ctx, creditScore, loanId, chartInstances);
+                    }, 500);
+                });
+            });
+
+            // Close Chart Functionality
+            closeChartBtns.forEach(button => {
+                button.addEventListener('click', function () {
+                    const loanId = this.getAttribute('data-loan-id');
+                    const chartRow = document.getElementById(`chart-row-${loanId}`);
+                    chartRow.style.display = 'none';
+                });
+            });
+
+            // Close chart when clicking outside
+            document.addEventListener('click', function (event) {
+                if (!event.target.closest('.chart-container') &&
+                    !event.target.closest('.generateChartBtn')) {
+                    document.querySelectorAll('[id^="chart-row-"]').forEach(row => {
+                        row.style.display = 'none';
+                    });
+                }
+            });
+        });
+
+        function createCreditScoreGauge(ctx, score, loanId, chartInstances) {
+            const gaugeData = {
+                datasets: [{
+                    data: [300, 100, 100, 100, 50],
+                    backgroundColor: [
+                        '#e74c3c', // Poor: 300-600
+                        '#f39c12', // Fair: 600-700
+                        '#f1c40f', // Good: 700-750
+                        '#2ecc71', // Very Good: 750-800
+                        '#27ae60'  // Excellent: 800-850
+                    ],
+                    borderWidth: 0,
+                    circumference: 180,
+                    rotation: 270
+                }]
+            };
+
+            const gaugeNeedle = {
+                id: 'needle',
+                afterDatasetDraw(chart, args, options) {
+                    const { ctx, data, chartArea: { top, bottom, left, right, width, height } } = chart;
+                    ctx.save();
+
+                    // Calculate needle position based on score
+                    const angle = Math.PI + (1 - ((score - 300) / 550)) * Math.PI;
+                    const cx = width / 2;
+                    const cy = chart._metasets[0].data[0].y;
+                    const needleLength = width * 0.4;
+
+                    // Draw needle
+                    ctx.translate(cx, cy);
+                    ctx.rotate(angle);
+                    ctx.beginPath();
+                    ctx.moveTo(0, -5);
+                    ctx.lineTo(needleLength, 0);
+                    ctx.lineTo(0, 5);
+                    ctx.fillStyle = '#2c3e50';
+                    ctx.fill();
+
+                    // Draw needle center
+                    ctx.rotate(-angle);
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            };
+
+            const config = {
+                type: 'doughnut',
+                data: gaugeData,
+                options: {
+                    circumference: 180,
+                    rotation: 270,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: false }
+                    },
+                    animation: {
+                        animateRotate: true,
+                        animateScale: true,
+                        duration: 1000
+                    }
+                },
+                plugins: [gaugeNeedle]
+            };
+
+            chartInstances[loanId] = new Chart(ctx, config);
+
+            // Add score display
+            addScoreDisplay(ctx, score, getScoreCategory(score));
+        }
+
+        function addScoreDisplay(ctx, score, category) {
+            const container = ctx.canvas.parentNode;
+
+            // Remove existing display if any
+            const existingDisplay = container.querySelector('.score-display');
+            if (existingDisplay) {
+                existingDisplay.remove();
+            }
+
+            const display = document.createElement('div');
+            display.className = 'score-display';
+            display.style.cssText = `
+                position: absolute;
+                top: 65%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                text-align: center;
+                font-family: Arial, sans-serif;
+                background: rgba(255, 255, 255, 0.95);
+                padding: 15px 25px;
+                border-radius: 15px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+                border: 2px solid ${getScoreColor(score)};
+            `;
+
+            display.innerHTML = `
+                <div style="font-size: 28px; font-weight: bold; color: ${getScoreColor(score)}; margin-bottom: 5px;">${score}</div>
+                <div style="font-size: 16px; color: #7f8c8d; font-weight: 500;">${category}</div>
+                <div style="font-size: 12px; color: #bdc3c7; margin-top: 3px;">Credit Score</div>
+            `;
+
+            container.style.position = 'relative';
+            container.appendChild(display);
+        }
+
+        function getScoreCategory(score) {
+            if (score >= 800) return 'Excellent';
+            if (score >= 750) return 'Very Good';
+            if (score >= 700) return 'Good';
+            if (score >= 600) return 'Fair';
+            return 'Poor';
+        }
+
+        function getScoreColor(score) {
+            if (score >= 800) return '#27ae60';
+            if (score >= 750) return '#2ecc71';
+            if (score >= 700) return '#f1c40f';
+            if (score >= 600) return '#f39c12';
+            return '#e74c3c';
+        }
+    </script>
+</body>
+
+</html>

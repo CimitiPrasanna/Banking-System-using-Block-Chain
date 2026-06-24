@@ -1,0 +1,857 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Banking</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/user.css">
+    <style>
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 1600px;
+            margin: 0 auto;
+        }
+        :root {
+            --primary: #1a3a8f;
+            --primary-light: #2c5aa0;
+            --secondary: #ff6b00;
+            --accent: #00c4cc;
+            --light: #f5f7fa;
+            --dark: #2c3e50;
+            --gray: #7f8c8d;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --border-radius: 16px;
+            --shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 15px 40px rgba(0, 0, 0, 0.15);
+            --transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --gradient-primary: linear-gradient(135deg, #1a3a8f 0%, #2c5aa0 100%);
+            --gradient-accent: linear-gradient(135deg, #00c4cc 0%, #0099a8 100%);
+            --gradient-success: linear-gradient(135deg, #27ae60 0%, #219653 100%);
+            --gradient-warning: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+        }
+        .content {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 25px;
+        }
+        .dashboard-header {
+            margin-bottom: 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 30px;
+        }
+        .welcome-section h1 {
+            font-size: 2.8rem;
+            color: var(--dark);
+            margin-bottom: 15px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--dark) 0%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .welcome-section h1 i {
+            color: var(--accent);
+            margin-right: 20px;
+            font-size: 2.5rem;
+        }
+        .welcome-section p {
+            color: var(--gray);
+            font-size: 1.2rem;
+            margin-bottom: 0;
+            font-weight: 500;
+        }
+        .date-display {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            padding: 20px 25px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            font-weight: 600;
+            color: var(--dark);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            min-width: 280px;
+            text-align: center;
+        }
+        .date-display i {
+            color: var(--accent);
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: var(--gradient-primary);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .stat-card.loans::before {
+            background: var(--gradient-primary);
+        }
+
+        .stat-card.emi::before {
+            background: var(--gradient-accent);
+        }
+
+        .stat-card.balance::before {
+            background: var(--gradient-success);
+        }
+
+        .stat-card.savings::before {
+            background: var(--gradient-warning);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .stat-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: white;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        .stat-card.loans .stat-icon {
+            background: var(--gradient-primary);
+        }
+
+        .stat-card.emi .stat-icon {
+            background: var(--gradient-accent);
+        }
+
+        .stat-card.balance .stat-icon {
+            background: var(--gradient-success);
+        }
+
+        .stat-card.savings .stat-icon {
+            background: var(--gradient-warning);
+        }
+
+        .stat-badge {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--dark);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-content h3 {
+            font-size: 1.5rem;
+            color: var(--dark);
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            color: var(--dark);
+            font-family: 'Courier New', monospace;
+        }
+
+        .stat-card.balance .stat-value {
+            color: var(--success);
+        }
+
+        .stat-description {
+            color: var(--gray);
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        /* Feature Cards Grid */
+        .feature-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .feature-icon {
+            font-size: 42px;
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: inline-block;
+            padding: 20px;
+            border-radius: 50%;
+            background: rgba(26, 58, 143, 0.1);
+            box-shadow: 0 8px 20px rgba(26, 58, 143, 0.15);
+        }
+
+        .feature-card h3 {
+            color: var(--dark);
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .feature-card p {
+            color: var(--gray);
+            line-height: 1.6;
+            margin-bottom: 25px;
+            font-size: 1rem;
+        }
+
+        .feature-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--gradient-primary);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(26, 58, 143, 0.3);
+        }
+
+        .feature-btn:hover {
+            transform: translateX(5px);
+            box-shadow: 0 6px 20px rgba(26, 58, 143, 0.4);
+            color: white;
+        }
+
+        /* Quick Actions */
+        .quick-actions-section {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: var(--border-radius);
+            padding: 40px;
+            box-shadow: var(--shadow);
+            margin-bottom: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .section-title {
+            color: var(--dark);
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .section-title i {
+            color: var(--accent);
+            font-size: 1.6rem;
+        }
+
+        .quick-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .quick-action {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px 20px;
+            box-shadow: var(--shadow);
+            text-decoration: none;
+            color: var(--dark);
+            transition: var(--transition);
+            border: 1px solid #e2e8f0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quick-action::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--gradient-primary);
+            transform: scaleX(0);
+            transition: var(--transition);
+        }
+
+        .quick-action:hover {
+            transform: translateY(-8px);
+            color: var(--primary);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .quick-action:hover::before {
+            transform: scaleX(1);
+        }
+
+        .quick-action i {
+            font-size: 32px;
+            margin-bottom: 20px;
+            color: var(--primary);
+            background: rgba(26, 58, 143, 0.1);
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .quick-action:hover i {
+            background: var(--gradient-primary);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .quick-action span {
+            font-weight: 600;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 40px 0;
+            margin-top: 60px;
+            color: var(--gray);
+            border-top: 1px solid #e2e8f0;
+            background: white;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+        }
+
+        .footer p {
+            margin-bottom: 10px;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+        }
+
+        .footer-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .footer-link:hover {
+            color: var(--accent);
+        }
+
+        /* Responsive Design */
+        @media screen and (max-width: 1100px) {
+            .hamburger {
+                display: block;
+            }
+
+            .nav-toggle {
+                display: none;
+            }
+
+            .nav-menu {
+                position: fixed;
+                left: -100%;
+                top: 80px;
+                flex-direction: column;
+                background-color: var(--primary);
+                width: 100%;
+                text-align: left;
+                transition: 0.3s;
+                box-shadow: 0 10px 27px rgba(0, 0, 0, 0.05);
+                z-index: 1000;
+                padding: 20px 0;
+                max-height: 0;
+                overflow: hidden;
+            }
+
+            .nav-menu.active {
+                left: 0;
+                max-height: 100vh;
+                overflow-y: auto;
+            }
+
+            .nav-item {
+                margin: 10px 0;
+                width: 100%;
+            }
+
+            .nav-link {
+                padding: 15px 30px;
+                border-radius: 0;
+            }
+
+            .user-info {
+                margin: 15px 30px;
+                width: calc(100% - 60px);
+            }
+        }
+
+        @media screen and (max-width: 768px) {
+            .content {
+                padding: 0 20px;
+                margin: 30px auto;
+            }
+
+            .dashboard-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 20px;
+            }
+
+            .welcome-section h1 {
+                font-size: 2.2rem;
+            }
+
+            .date-display {
+                width: 100%;
+                max-width: 300px;
+                margin: 0 auto;
+            }
+
+            .stats-grid,
+            .feature-cards {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .quick-actions-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .stat-value {
+                font-size: 2rem;
+            }
+        }
+
+        @media screen and (max-width: 576px) {
+            .welcome-section h1 {
+                font-size: 1.8rem;
+            }
+
+            .stat-card,
+            .feature-card {
+                padding: 25px 20px;
+            }
+
+            .quick-actions-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-links {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-card,
+        .feature-card,
+        .quick-action {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .stat-card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .stat-card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .stat-card:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .stat-card:nth-child(4) {
+            animation-delay: 0.4s;
+        }
+
+        /* Focus states for accessibility */
+        .feature-btn:focus,
+        .quick-action:focus {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-university"></i>
+                </div>
+                <h1>Banking</h1>
+            </div>
+
+            <div class="hamburger">
+                <i class="fas fa-bars"></i>
+            </div>
+
+            <ul class="nav-menu" id="navMenu">
+                <li class="nav-item">
+                    <a href="{% url 'user_dashboard' %}" class="nav-link active">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'credit_account' %}" class="nav-link">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Credit
+                        </span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'transfer_amount' %}" class="nav-link">
+                        <i class="fas fa-exchange-alt"></i>
+                        <span>Transfer</span>
+                        <span class="notification-badge">3</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'check_balance' %}" class="nav-link">
+                        <i class="fas fa-search-dollar"></i>
+                        <span>Balance</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'bank_statements' %}" class="nav-link">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <span>Statements</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'loan' %}" class="nav-link">
+                        <i class="fas fa-hand-holding-usd"></i>
+                        <span>Loan</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'view_status' %}" class="nav-link">
+                        <i class="fas fa-search-dollar"></i>
+                        <span>Loan Status</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'credit_score' %}" class="nav-link">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Credit Score</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'profile' %}" class="nav-link">
+                        <i class="fas fa-user-circle"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'transaction_history' %}" class="nav-link ">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Transaction</span>
+                    </a>
+                </li>
+                <div class="user-info">
+                    <i class="fas fa-user"></i>
+                    <span>{{user.username}}</span>
+                </div>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="content">
+        <div class="dashboard-header">
+            <div class="welcome-section">
+                <h1><i class="fas fa-tachometer-alt"></i> Dashboard</h1>
+                <p>Welcome back, {{user.username}}! Here's your financial overview.</p>
+            </div>
+            <div class="date-display">
+                <i class="fas fa-calendar-alt"></i>
+                <span id="current-date">Loading...</span>
+            </div>
+        </div>
+
+        <!-- Main Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card loans">
+                <div class="stat-header">
+                    <div class="stat-icon">
+                        <i class="fas fa-hand-holding-usd"></i>
+                    </div>
+                    <div class="stat-badge">Active</div>
+                </div>
+                <div class="stat-content">
+                    <h3>Total Loans</h3>
+                    <div class="stat-value">{{ total_loans }}</div>
+                    <p class="stat-description">You have applied for {{ total_loans }} loan(s) with our bank.</p>
+                </div>
+            </div>
+
+            <div class="stat-card balance">
+                <div class="stat-header">
+                    <div class="stat-icon">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <div class="stat-badge">Current</div>
+                </div>
+                <div class="stat-content">
+                    <h3>Account Balance</h3>
+                    <div class="stat-value">₹{{ user_balance }}</div>
+                    <p class="stat-description">Your current available balance across all accounts.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feature Cards -->
+        <div class="feature-cards">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-piggy-bank"></i>
+                </div>
+                <h3>Savings Goals</h3>
+                <p>Track your progress towards financial goals and set up automatic savings plans to achieve your dreams
+                    faster.</p>
+                <a href="#" class="feature-btn">
+                    <span>Manage Savings</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-credit-card"></i>
+                </div>
+                <h3>Credit Cards</h3>
+                <p>View your credit card balances, spending limits, and recent transactions all in one secure dashboard.
+                </p>
+                <a href="#" class="feature-btn">
+                    <span>View Cards</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+                <h3>Spending Analysis</h3>
+                <p>Analyze your spending patterns with interactive charts and detailed category breakdowns for better
+                    budgeting.</p>
+                <a href="#" class="feature-btn">
+                    <span>View Analysis</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>Security Center</h3>
+                <p>Manage your security settings, monitor login activity, and set up real-time alerts for your account
+                    safety.</p>
+                <a href="#" class="feature-btn">
+                    <span>Security Settings</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-hand-holding-usd"></i>
+                </div>
+                <h3>Loan Center</h3>
+                <p>Apply for new loans, view existing loan details, and check your eligibility for better financial
+                    planning.</p>
+                <a href="/loan" class="feature-btn">
+                    <span>Loan Options</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-headset"></i>
+                </div>
+                <h3>Customer Support</h3>
+                <p>Get instant help with your account, report issues, or contact our dedicated support team 24/7.</p>
+                <a href="#" class="feature-btn">
+                    <span>Get Help</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions-section">
+            <h2 class="section-title">
+                <i class="fas fa-bolt"></i>
+                Quick Actions
+            </h2>
+            <div class="quick-actions-grid">
+                <a href="/transfer_amount" class="quick-action">
+                    <i class="fas fa-exchange-alt"></i>
+                    <span>Transfer Money</span>
+                </a>
+                <a href="/bank_statements" class="quick-action">
+                    <i class="fas fa-download"></i>
+                    <span>Download Statement</span>
+                </a>
+                <a href="/credit_account" class="quick-action">
+                    <i class="fas fa-lock"></i>
+                    <span>Credit
+                    </span>
+                </a>
+                <a href="/check_balance" class="quick-action">
+                    <i class="fas fa-credit-card"></i>
+                    <span>Check Balance</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>© 2024 Banking. All rights reserved.</p>
+        <div class="footer-links">
+            <a href="#" class="footer-link">Privacy Policy</a>
+            <a href="#" class="footer-link">Terms of Service</a>
+            <a href="#" class="footer-link">Security</a>
+            <a href="#" class="footer-link">Contact Us</a>
+        </div>
+    </div>
+
+    <script>
+        const hamburger = document.querySelector(".hamburger");
+        const navMenu = document.querySelector(".nav-menu");
+
+        hamburger.addEventListener("click", () => {
+            hamburger.classList.toggle("active");
+            navMenu.classList.toggle("active");
+        });
+
+        document.querySelectorAll(".nav-link").forEach(n => n.addEventListener("click", () => {
+            hamburger.classList.remove("active");
+            navMenu.classList.remove("active");
+        }));
+
+        const currentDateElement = document.getElementById("current-date");
+        const now = new Date();
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        currentDateElement.textContent = now.toLocaleDateString('en-US', options);
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const cards = document.querySelectorAll('.stat-card, .feature-card');
+
+            cards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+
+        const quickActions = document.querySelectorAll('.quick-action');
+
+        quickActions.forEach(action => {
+            action.addEventListener('mouseenter', function () {
+                this.style.transform = 'translateY(-10px)';
+            });
+
+            action.addEventListener('mouseleave', function () {
+                this.style.transform = 'translateY(-8px)';
+            });
+        });
+    </script>
+</body>
+
+</html>

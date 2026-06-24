@@ -1,0 +1,447 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage KYC Records</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+.nav-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 1600px;
+        margin: 0 auto;
+    }
+              
+        :root {
+            --primary-color: #4CAF50;
+            --primary-hover: #45a049;
+            --secondary-color: #2196F3;
+            --danger-color: #f44336;
+            --text-color: #333;
+            --light-gray: #f5f5f5;
+            --border-color: #ddd;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+    
+        h2 {
+            text-align: center;
+            margin: 30px 0;
+            color: var(--text-color);
+            font-size: 2rem;
+            font-weight: 600;
+            position: relative;
+            padding-bottom: 15px;
+        }
+    
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 2px;
+        }
+    
+        form {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #ffffff 0%, #f9f9f9 100%);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+    
+        .form-group {
+            margin: 20px 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #ffffff 0%, #f9f9f9 100%);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+    
+        .form-group::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary-color), var(--secondary-color));
+            opacity: 0.8;
+        }
+    
+        .form-group:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+    
+        .form-group label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 12px;
+            color: var(--text-color);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+    
+        .form-group:focus-within label {
+            color: var(--primary-color);
+        }
+    
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 14px 16px 14px 45px;
+            margin-top: 5px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: white;
+            transition: var(--transition);
+            outline: none;
+        }
+    
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+            background-color: #fff;
+        }
+    
+        .input-with-icon {
+            position: relative;
+        }
+    
+        .input-with-icon i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+            transition: var(--transition);
+            z-index: 2;
+        }
+    
+        .form-group:focus-within .input-with-icon i {
+            color: var(--primary-color);
+            transform: translateY(-50%) scale(1.1);
+        }
+    
+        button {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            width: 100%;
+            transition: var(--transition);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+    
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: var(--transition);
+        }
+    
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        }
+    
+        button:hover::before {
+            left: 100%;
+        }
+    
+        button:active {
+            transform: translateY(0);
+        }
+    
+        /* Messages styling */
+        .messages {
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+    
+        .messages ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+    
+        .messages li {
+            padding: 15px 20px;
+            margin: 10px 0;
+            border-radius: 8px;
+            font-weight: 500;
+            border-left: 4px solid;
+            background: white;
+            box-shadow: var(--shadow);
+            animation: slideIn 0.3s ease-out;
+        }
+    
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    
+        /* Responsive design */
+        @media (max-width: 768px) {
+            form {
+                padding: 0 15px;
+            }
+            
+            .form-group {
+                padding: 15px;
+                margin: 15px 0;
+            }
+            
+            h2 {
+                font-size: 1.6rem;
+                margin: 20px 0;
+            }
+            
+            button {
+                padding: 16px;
+                font-size: 1rem;
+            }
+        }
+    
+        @media (max-width: 480px) {
+            .form-group {
+                padding: 12px;
+            }
+            
+            .form-group input,
+            .form-group select {
+                padding: 12px 14px 12px 40px;
+            }
+            
+            .input-with-icon i {
+                left: 14px;
+            }
+        }
+    
+        /* Loading state for button */
+        button.loading {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+    
+        button.loading::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            top: 50%;
+            left: 50%;
+            margin: -10px 0 0 -10px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s ease-in-out infinite;
+        }
+    
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <span class="logo-icon"><i class="fas fa-link"></i></span>
+                Blockchain Banking
+            </a>
+
+            <div class="hamburger" id="hamburger">
+                <i class="fas fa-bars"></i>
+            </div>
+
+            <ul class="nav-menu" id="nav-menu">
+                <li class="nav-item">
+                    <a href="{% url 'admin_dashboard' %}"class="nav-link">
+                        <i class="fas fa-tachometer-alt"></i>
+                        Dashboard
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="#" class="nav-link active">
+                        <i class="fas fa-users"></i>
+                        Users
+                    </a>
+                    <div class="dropdown">
+                        <a href="{% url 'add_user' %}" class="dropdown-item">
+                            <i class="fas fa-user-plus"></i>
+                            Add Users
+                        </a>
+                        <a href="{% url 'manage_user' %}" class="dropdown-item">
+                            <i class="fas fa-user-cog"></i>
+                            Manage Users
+                        </a>
+                    </div>
+                </li>
+
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-hand-holding-usd"></i>
+                        Loans
+                    </a>
+                    <div class="dropdown">
+                        <a href="{% url 'view_loan' %}" class="dropdown-item">
+                            <i class="fas fa-search-dollar"></i>
+                            View Loans
+                        </a>
+                        <a href="{% url 'change_status' %}" class="dropdown-item">
+                            <i class="fas fa-exchange-alt"></i>
+                            Change Loan Status
+                        </a>
+                    </div>
+                </li>
+
+                <li class="nav-item">
+                    <a href="{% url 'transactions_history' %}" class="nav-link">
+                        <i class="fas fa-exchange-alt"></i>
+                        Transactions
+                    </a>
+                </li>
+
+            </ul>
+
+            <div class="user-info">
+                <div class="user-avatar">AJ</div>
+                <div>
+                    <div>Admin</div>
+                    <div style="font-size: 12px; opacity: 0.8;">Administrator</div>
+                </div>
+                 <a href="{% url 'logout' %}" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+
+    <h2>Add a New User</h2>
+
+    <!-- Display success or error messages -->
+    {% if messages %}
+    <ul>
+        {% for message in messages %}
+        <li>{{ message }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    <!-- Form for adding a user -->
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="username">Username</label>
+            <div class="input-with-icon">
+                <i class="fas fa-user"></i>
+                <input type="text" id="username" name="username" placeholder="Enter your username" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <div class="input-with-icon">
+                <i class="fas fa-envelope"></i>
+                <input type="email" id="email" name="email" placeholder="Enter your email" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <div class="input-with-icon">
+                <i class="fas fa-phone"></i>
+                <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="dob">Date of Birth</label>
+            <div class="input-with-icon">
+                <i class="fas fa-calendar-alt"></i>
+                <input type="date" id="dob" name="dob" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="accountType">Account Type</label>
+            <div class="input-with-icon">
+                <i class="fas fa-piggy-bank"></i>
+                <select id="accountType" name="account_type" required>
+                    <option value="">Select account type</option>
+                    <option value="checking">Checking Account</option>
+                    <option value="savings">Savings Account</option>
+                    <option value="business">Business Account</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="registerPassword">Create Password</label>
+            <div class="input-with-icon">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="registerPassword" name="password" placeholder="Create a strong password"
+                    required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="address">Address</label>
+            <div class="input-with-icon">
+                <i class="fas fa-envelope"></i>
+                <input type="address" id="address" name="address" placeholder="Enter your address" required>
+            </div>
+        </div>
+
+        <button type="submit">Add User</button>
+    </form>
+
+    <br>
+</body>
+
+</html>

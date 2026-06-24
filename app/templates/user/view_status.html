@@ -1,0 +1,697 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Status | Banking</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/user.css">
+    <style>
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 1600px;
+            margin: 0 auto;
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 25px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-title {
+            color: var(--dark-color);
+            font-weight: 800;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--dark-color) 0%, var(--primary-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            padding-left: 400px;
+        }
+
+        .page-subtitle {
+            color: #64748b;
+            font-size: 1.2rem;
+            font-weight: 400;
+            margin-bottom: 0;
+        }
+
+        /* Messages */
+        .messages-container {
+            margin-bottom: 2rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .alert {
+            padding: 1.25rem 1.75rem;
+            border-radius: 12px;
+            border: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, rgba(5, 150, 105, 0.1) 0%, rgba(4, 120, 87, 0.05) 100%);
+            color: var(--success-color);
+            border-left: 4px solid var(--success-color);
+        }
+
+        .alert-error {
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.1) 0%, rgba(185, 28, 28, 0.05) 100%);
+            color: var(--danger-color);
+            border-left: 4px solid var(--danger-color);
+        }
+
+        .alert i {
+            font-size: 1.3rem;
+        }
+
+        /* Loan Status Card */
+        .loan-status-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 3rem;
+            margin-bottom: 2.5rem;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .loan-status-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: var(--gradient-primary);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .status-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .status-title {
+            color: var(--dark-color);
+            font-weight: 700;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-title i {
+            color: var(--secondary-color);
+            font-size: 2rem;
+        }
+
+        /* Table Styles */
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e2e8f0;
+            overflow-x: auto;
+        }
+
+        .loan-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+            min-width: 1200px;
+        }
+
+        .loan-table thead {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #2d3748 100%);
+        }
+
+        .loan-table th {
+            padding: 1.25rem 1rem;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #e2e8f0;
+            white-space: nowrap;
+            text-align: center;
+        }
+
+        .loan-table th:first-child {
+            border-top-left-radius: 12px;
+        }
+
+        .loan-table th:last-child {
+            border-top-right-radius: 12px;
+        }
+
+        .loan-table td {
+            padding: 1.25rem 1rem;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+            white-space: nowrap;
+            text-align: center;
+        }
+
+        .loan-table tbody tr {
+            transition: var(--transition);
+        }
+
+        .loan-table tbody tr:hover {
+            background-color: #f8fafc;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .loan-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-block;
+            text-align: center;
+            min-width: 100px;
+        }
+
+        .status-approved {
+            background: rgba(5, 150, 105, 0.1);
+            color: var(--success-color);
+            border: 1px solid rgba(5, 150, 105, 0.2);
+        }
+
+        .status-pending {
+            background: rgba(217, 119, 6, 0.1);
+            color: var(--warning-color);
+            border: 1px solid rgba(217, 119, 6, 0.2);
+        }
+
+        .status-rejected {
+            background: rgba(220, 38, 38, 0.1);
+            color: var(--danger-color);
+            border: 1px solid rgba(220, 38, 38, 0.2);
+        }
+
+        /* Amount Styling */
+        .loan-amount {
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            color: var(--dark-color);
+            text-align: right;
+        }
+
+        /* Action Buttons - FIXED VISIBILITY */
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            min-width: 100px;
+            padding-bottom: 30px;
+        }
+
+        .action-btn {
+            padding: 10px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-align: center;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+            cursor: pointer;
+            min-width: 140px;
+        }
+
+        .action-btn.loan {
+            background: var(--gradient-success);
+            color: white;
+            border: none;
+        }
+
+        .action-btn.loan:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+        }
+
+        .action-btn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .not-available {
+            color: #64748b;
+            font-size: 0.85rem;
+            font-style: italic;
+            text-align: center;
+            padding: 10px;
+            background: #f8fafc;
+            border-radius: 6px;
+            border: 1px dashed #cbd5e1;
+            min-width: 200px;
+            display: block;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #64748b;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #cbd5e1;
+            margin-bottom: 1.5rem;
+        }
+
+        .empty-state h3 {
+            color: #475569;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .empty-state p {
+            margin-bottom: 2rem;
+        }
+
+        /* Summary Cards */
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .summary-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .summary-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .summary-card.approved .summary-icon {
+            color: var(--success-color);
+        }
+
+        .summary-card.pending .summary-icon {
+            color: var(--warning-color);
+        }
+
+        .summary-card.total .summary-icon {
+            color: var(--secondary-color);
+        }
+
+        .summary-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-label {
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.85rem;
+        }
+
+        /* Loan Purpose Styling */
+        .loan-purpose {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-container {
+                margin: 1.5rem auto;
+                padding: 0 20px;
+            }
+
+            .page-title {
+                font-size: 2rem;
+            }
+
+            .loan-status-card {
+                padding: 2rem 1rem;
+            }
+
+            .status-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .loan-table {
+                font-size: 0.85rem;
+            }
+
+            .loan-table th,
+            .loan-table td {
+                padding: 0.75rem 0.5rem;
+            }
+
+            .action-buttons {
+                min-width: 150px;
+            }
+
+            .action-btn {
+                min-width: 120px;
+                padding: 8px 12px;
+                font-size: 0.8rem;
+            }
+
+            .not-available {
+                min-width: 150px;
+                font-size: 0.8rem;
+                padding: 8px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .page-title {
+                font-size: 1.8rem;
+            }
+
+            .page-subtitle {
+                font-size: 1.1rem;
+            }
+
+            .status-badge {
+                min-width: 80px;
+                padding: 6px 12px;
+                font-size: 0.75rem;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .loan-status-card {
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .summary-card {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        /* Focus states for accessibility */
+        .action-btn:focus {
+            outline: 2px solid var(--secondary-color);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-university"></i>
+                </div>
+                <h1>Banking</h1>
+            </div>
+
+            <div class="hamburger">
+                <i class="fas fa-bars"></i>
+            </div>
+
+            <ul class="nav-menu" id="navMenu">
+                <li class="nav-item">
+                    <a href="{% url 'user_dashboard' %}" class="nav-link">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'credit_account' %}" class="nav-link">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Credit
+                        </span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'transfer_amount' %}" class="nav-link">
+                        <i class="fas fa-exchange-alt"></i>
+                        <span>Transfer</span>
+                        <span class="notification-badge">3</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'check_balance' %}" class="nav-link">
+                        <i class="fas fa-search-dollar"></i>
+                        <span>Balance</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'bank_statements' %}" class="nav-link">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <span>Statements</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'loan' %}" class="nav-link">
+                        <i class="fas fa-hand-holding-usd"></i>
+                        <span>Loan</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'view_status' %}" class="nav-link active">
+                        <i class="fas fa-search-dollar"></i>
+                        <span>Loan Status</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'credit_score' %}" class="nav-link">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Credit Score</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'profile' %}" class="nav-link">
+                        <i class="fas fa-user-circle"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'transaction_history' %}" class="nav-link ">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Transaction</span>
+                    </a>
+                </li>
+                <div class="user-info">
+                    <i class="fas fa-user"></i>
+                    <span>{{user.username}}</span>
+                </div>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="page-header">
+            <h1 class="page-title">Loan Application Status</h1>
+        </div>
+
+        <div class="messages-container">
+            {% if messages %}
+            {% for message in messages %}
+            <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+                <i
+                    class="fas {% if message.tags == 'error' %}fa-exclamation-triangle{% else %}fa-check-circle{% endif %}"></i>
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+            {% endif %}
+        </div>
+
+
+        <div class="summary-cards">
+            <div class="summary-card total">
+                <i class="fas fa-file-alt summary-icon"></i>
+                <div class="summary-value">{{ data|length }}</div>
+                <div class="summary-label">Total Applications</div>
+            </div>
+            <div class="summary-card approved">
+                <i class="fas fa-check-circle summary-icon"></i>
+                <div class="summary-value">{{ approved_count }}</div>
+                <div class="summary-label">Approved</div>
+            </div>
+            <div class="summary-card pending">
+                <i class="fas fa-clock summary-icon"></i>
+                <div class="summary-value">{{ pending_count }}</div>
+                <div class="summary-label">Pending</div>
+            </div>
+        </div>
+
+        <div class="loan-status-card">
+            <div class="status-header">
+                <h2 class="status-title">
+                    <i class="fas fa-list-alt"></i>
+                    Loan Applications
+                </h2>
+            </div>
+
+            <div class="messages-container">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+                            <i class="fas {% if message.tags == 'error' %}fa-exclamation-triangle{% else %}fa-check-circle{% endif %}"></i>
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+    
+                {% if loan_data %}
+                    <div class="table-container">
+                        <table class="loan-table">
+                            <thead>
+                                <tr>
+                                    <th>Loan Details</th>
+                                    <th>Amount</th>
+                                    <th>Total Amount</th>
+                                    <th>Term</th>
+                                    <th>EMI</th>
+                                    <th>Interest</th>
+                                    <th>Total Payable</th>
+                                    <th>Account Type</th>
+                                    <th>Purpose</th>
+                                    <th>Income</th>
+                                    <th>Employment</th>
+                                    <th>Customer</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                    <th>Credit Score</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for loan_item in loan_data %}
+                                    <tr>
+                                        <td><strong>{{ loan_item.loan.loan_name|title }}</strong></td>
+                                        <td class="loan-amount">₹{{ loan_item.loan.loan_amount }}</td>
+                                        <td class="loan-amount">₹{{ loan_item.loan.total_payable }}</td>
+                                        <td>{{ loan_item.loan.loan_term }} months</td>
+                                        <td class="loan-amount">₹{{ loan_item.loan.emi_amount }}</td>
+                                        <td class="loan-amount">₹{{ loan_item.loan.interest_amount }}</td>
+                                        <td class="loan-amount">₹{{ loan_item.loan.total_payable }}</td>
+                                        <td>{{ loan_item.loan.account_type|title }}</td>
+                                        <td class="loan-purpose" title="{{ loan_item.loan.loan_purpose }}">
+                                            {{ loan_item.loan.loan_purpose|truncatewords:4 }}
+                                        </td>
+                                        <td class="loan-amount">₹{{ loan_item.loan.monthly_income }}</td>
+                                        <td>{{ loan_item.loan.employment_status|title }}</td>
+                                        <td>{{ loan_item.loan.user.username }}</td>
+                                        <td>
+                                            {% if loan_item.loan.status == 'APPROVED' %}
+                                                <span class="status-badge status-approved">Approved</span>
+                                            {% elif loan_item.loan.status == 'PENDING' %}
+                                                <span class="status-badge status-pending">Pending</span>
+                                            {% elif loan_item.loan.status == 'REJECTED' %}
+                                                <span class="status-badge status-rejected">Rejected</span>
+                                            {% else %}
+                                                <span class="status-badge status-pending">{{ loan_item.loan.status }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if loan_item.is_loan_paid %}
+                                                <span class="not-available">Loan Closed</span>
+                                            {% else %}
+                                                <a href="{% url 'payment' loan_item.loan.id %}" class="action-btn loan">
+                                                    <i class="fas fa-credit-card"></i> Make Payment
+                                                </a>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span>Credit Score: {{ loan_item.credit_score }}</span>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <h3>No Loan Applications Found</h3>
+                        <p>You haven't applied for any loans yet. Start your loan application to see it here.</p>
+                        <a href="{% url 'loan' %}" class="action-btn loan">
+                            <i class="fas fa-plus-circle"></i> Apply for Loan
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </body>
+    
+    </html>

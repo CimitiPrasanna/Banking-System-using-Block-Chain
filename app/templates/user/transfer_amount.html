@@ -1,0 +1,493 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transfer Funds | Banking</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/user.css">
+    <style>
+.nav-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 1600px;
+        margin: 0 auto;
+    }
+              
+
+        h2 {
+            text-align: center;
+            margin: 30px 0;
+            color: var(--text-dark);
+            font-weight: 700;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            border-radius: 2px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .form-container {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-bottom: 30px;
+            transition: var(--transition);
+        }
+
+        .form-container:hover {
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 1rem;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: var(--transition);
+            background-color: #fff;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+            outline: none;
+        }
+
+        .form-group input[readonly] {
+            background-color: #f8f9fa;
+            color: var(--text-light);
+            cursor: not-allowed;
+        }
+
+        .input-icon {
+            position: relative;
+        }
+
+        .input-icon i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            z-index: 2;
+        }
+
+        .input-icon input {
+            padding-left: 45px;
+        }
+
+        .amount-input {
+            position: relative;
+        }
+
+        .amount-input::before {
+            content: '₹';
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-weight: 600;
+            color: var(--text-dark);
+            z-index: 2;
+        }
+
+        .amount-input input {
+            padding-left: 40px;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .btn-transfer {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 16px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-transfer:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(67, 97, 238, 0.4);
+        }
+
+        .btn-transfer:active {
+            transform: translateY(0);
+        }
+
+        .btn-transfer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: var(--transition);
+        }
+
+        .btn-transfer:hover::before {
+            left: 100%;
+        }
+
+        .statements-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .statements-link:hover {
+            color: var(--primary-dark);
+            background-color: rgba(67, 97, 238, 0.05);
+            text-decoration: none;
+        }
+
+        .statements-link i {
+            margin-right: 8px;
+        }
+
+        /* Messages styling */
+        .messages {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        .messages p {
+            padding: 15px 20px;
+            margin: 10px 0;
+            border-radius: 10px;
+            font-weight: 500;
+            border-left: 4px solid;
+            background: white;
+            box-shadow: var(--shadow);
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .messages p.success {
+            border-left-color: #28a745;
+            background-color: rgba(40, 167, 69, 0.1);
+            color: #155724;
+        }
+
+        .messages p.error {
+            border-left-color: #dc3545;
+            background-color: rgba(220, 53, 69, 0.1);
+            color: #721c24;
+        }
+
+        .messages p.info {
+            border-left-color: var(--primary-color);
+            background-color: rgba(67, 97, 238, 0.1);
+            color: var(--text-dark);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .form-container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+                margin: 20px 0;
+            }
+            
+            .btn-transfer {
+                padding: 14px 20px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .form-container {
+                padding: 15px;
+                border-radius: 12px;
+            }
+            
+            .form-group input,
+            .form-group textarea {
+                padding: 12px 14px;
+            }
+        }
+
+        /* Loading state for button */
+        .btn-transfer.loading {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        .btn-transfer.loading::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            top: 50%;
+            left: 50%;
+            margin: -10px 0 0 -10px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .transfer-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 10px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .info-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .info-label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-university"></i>
+                </div>
+                <h1>Banking</h1>
+            </div>
+
+            <div class="hamburger">
+                <i class="fas fa-bars"></i>
+            </div>
+
+            <ul class="nav-menu" id="navMenu">
+                <li class="nav-item">
+                    <a href="{% url 'user_dashboard' %}" class="nav-link">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'credit_account' %}" class="nav-link">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Credit 
+              </span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'transfer_amount' %}" class="nav-link active">
+                        <i class="fas fa-exchange-alt"></i>
+                        <span>Transfer</span>
+                        <span class="notification-badge">3</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'check_balance' %}" class="nav-link">
+                        <i class="fas fa-search-dollar"></i>
+                        <span>Balance</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'bank_statements' %}" class="nav-link">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <span>Statements</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'loan' %}" class="nav-link">
+                        <i class="fas fa-hand-holding-usd"></i>
+                        <span>Loan</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'view_status' %}" class="nav-link">
+                        <i class="fas fa-search-dollar"></i>
+                        <span>Loan Status</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'credit_score' %}" class="nav-link">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Credit Score</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'profile' %}" class="nav-link">
+                        <i class="fas fa-user-circle"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'transaction_history' %}" class="nav-link ">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Transaction</span>
+                    </a>
+                </li>
+                <div class="user-info">
+                    <i class="fas fa-user"></i>
+                    <span>{{sender.username}}</span>
+                </div>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2>Transfer Funds</h2>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <p class="{{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="form-container">
+            <div class="transfer-info">
+                <div class="info-item">
+                    <div class="info-label">Current User</div>
+                    <div class="info-value">{{ sender.username }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Transaction Type</div>
+                    <div class="info-value"> Transfer</div>
+                </div>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="sender">Sender Username</label>
+                    <div class="input-icon">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="sender" name="sender" value="{{ sender.username }}" readonly>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="recipient">Recipient Username</label>
+                    <div class="input-icon">
+                        <i class="fas fa-user-friends"></i>
+                        <input type="text" id="recipient" name="recipient" placeholder="Enter recipient's username" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="amount">Amount (₹)</label>
+                    <div class="amount-input">
+                        <input type="number" id="amount" name="amount" min="1" step="0.01" placeholder="Enter amount to transfer" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="note">Note (Optional)</label>
+                    <textarea id="note" name="note" placeholder="Add a note for this transaction"></textarea>
+                </div>
+
+                <button type="submit" class="btn-transfer">
+                    <i class="fas fa-paper-plane"></i> Transfer Funds
+                </button>
+            </form>
+        </div>
+
+        <a href="{% url 'bank_statements' %}" class="statements-link">
+            <i class="fas fa-file-invoice-dollar"></i> View Transaction Statements
+        </a>
+    </div>
+
+    <script>
+        // Add loading state to button when form is submitted
+        document.querySelector('form').addEventListener('submit', function() {
+            const button = document.querySelector('.btn-transfer');
+            button.classList.add('loading');
+            button.innerHTML = 'Processing Transfer...';
+        });
+    </script>
+</body>
+</html>

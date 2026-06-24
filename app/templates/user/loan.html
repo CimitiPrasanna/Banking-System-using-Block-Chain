@@ -1,0 +1,750 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply for Loan | Banking</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/user.css">
+    <style>
+.nav-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 1600px;
+        margin: 0 auto;
+    }
+              
+
+        /* Main Content Styles */
+        .main-container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 25px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-title {
+            color: var(--dark-color);
+            font-weight: 800;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--dark-color) 0%, var(--primary-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            padding-left: 250px;
+        }
+
+        .page-subtitle {
+            color: #64748b;
+            font-size: 1.2rem;
+            font-weight: 400;
+            margin-bottom: 0;
+        }
+
+        /* Loan Application Card */
+        .loan-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 3rem;
+            margin-bottom: 2.5rem;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .loan-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: var(--gradient-warning);
+            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3);
+        }
+
+        .loan-icon {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .loan-icon i {
+            font-size: 4rem;
+            background: var(--gradient-warning);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Form Styles */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            color: var(--dark-color);
+            font-size: 1rem;
+            letter-spacing: -0.01em;
+        }
+
+        .form-control, .form-select, .form-textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: var(--transition);
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            color: var(--dark-color);
+            font-weight: 500;
+        }
+
+        .form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 16px center;
+            background-repeat: no-repeat;
+            background-size: 16px;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .form-control:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+            transform: translateY(-2px);
+        }
+
+        /* Calculation Section */
+        .calculation-section {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(30, 64, 175, 0.02) 100%);
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .calculation-title {
+            color: var(--dark-color);
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.3rem;
+        }
+
+        .calculation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .calculation-item {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .calculation-label {
+            color: #64748b;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .calculation-value {
+            color: var(--dark-color);
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Button Styles */
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .submit-btn {
+            padding: 16px 32px;
+            background: var(--gradient-warning);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: -0.01em;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.7s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(217, 119, 6, 0.4);
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+
+        .back-btn {
+            padding: 16px 32px;
+            background: white;
+            color: var(--primary-color);
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(26, 43, 60, 0.2);
+        }
+
+        /* Messages */
+        .messages-container {
+            margin-bottom: 2rem;
+        }
+
+        .alert {
+            padding: 1.25rem 1.75rem;
+            border-radius: 12px;
+            border: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, rgba(5, 150, 105, 0.1) 0%, rgba(4, 120, 87, 0.05) 100%);
+            color: var(--success-color);
+            border-left: 4px solid var(--success-color);
+        }
+
+        .alert-error {
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.1) 0%, rgba(185, 28, 28, 0.05) 100%);
+            color: var(--danger-color);
+            border-left: 4px solid var(--danger-color);
+        }
+
+        .alert i {
+            font-size: 1.3rem;
+        }
+
+        /* Loan Features */
+        .features-section {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(30, 64, 175, 0.02) 100%);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-top: 3rem;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .features-title {
+            color: var(--dark-color);
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.3rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .feature-icon {
+            color: var(--success-color);
+            font-size: 1.2rem;
+            background: rgba(5, 150, 105, 0.1);
+            padding: 8px;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        .feature-content h4 {
+            color: var(--dark-color);
+            font-weight: 600;
+            margin-bottom: 4px;
+            font-size: 1rem;
+        }
+
+        .feature-content p {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-container {
+                margin: 1.5rem auto;
+                padding: 0 20px;
+            }
+            
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .loan-card {
+                padding: 2rem 1.5rem;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .calculation-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .submit-btn, .back-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .page-title {
+                font-size: 1.8rem;
+            }
+            
+            .page-subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .form-control, .form-select, .form-textarea {
+                padding: 12px 16px;
+            }
+            
+            .calculation-value {
+                font-size: 1.3rem;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .loan-card {
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .calculation-item {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        /* Focus states for accessibility */
+        .form-control:focus,
+        .form-select:focus,
+        .form-textarea:focus,
+        .submit-btn:focus,
+        .back-btn:focus {
+            outline: 2px solid var(--secondary-color);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-university"></i>
+                </div>
+                <h1>Banking</h1>
+            </div>
+
+            <div class="hamburger">
+                <i class="fas fa-bars"></i>
+            </div>
+
+            <ul class="nav-menu" id="navMenu">
+               <li class="nav-item">
+                    <a href="{% url 'user_dashboard' %}" class="nav-link">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'credit_account' %}" class="nav-link">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Credit 
+              </span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'transfer_amount' %}" class="nav-link">
+                        <i class="fas fa-exchange-alt"></i>
+                        <span>Transfer</span>
+                        <span class="notification-badge">3</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'check_balance' %}" class="nav-link">
+                        <i class="fas fa-search-dollar"></i>
+                        <span>Balance</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'bank_statements' %}" class="nav-link">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <span>Statements</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'loan' %}" class="nav-link active">
+                        <i class="fas fa-hand-holding-usd"></i>
+                        <span>Loan</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'view_status' %}" class="nav-link">
+                        <i class="fas fa-search-dollar"></i>
+                        <span>Loan Status</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'credit_score' %}" class="nav-link">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Credit Score</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'profile' %}" class="nav-link">
+                        <i class="fas fa-user-circle"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'transaction_history' %}" class="nav-link ">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Transaction</span>
+                    </a>
+                </li>
+                <div class="user-info">
+                    <i class="fas fa-user"></i>
+                    <span>{{ username }}</span>
+                </div>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="page-header">
+            <h1 class="page-title">Apply for a Loan</h1>
+        </div>
+
+        <div class="loan-card">
+            <div class="loan-icon">
+                <i class="fas fa-hand-holding-usd"></i>
+            </div>
+
+            <div class="messages-container">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+                            <i class="fas {% if message.tags == 'error' %}fa-exclamation-triangle{% else %}fa-check-circle{% endif %}"></i>
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Loan Type</label>
+                        <select id="loan_name" name="loan_name" class="form-select" required>
+                            <option value="personal_loan">Personal Loan</option>
+                            <option value="home_loan">Home Loan</option>
+                            <option value="car_loan">Car Loan</option>
+                            <option value="education_loan">Education Loan</option>
+                            <option value="business_loan">Business Loan</option>
+                            <option value="gold_loan">Gold Loan</option>
+                            <option value="health_loan">Health Loan</option>
+                            <option value="consumer_durable_loan">Consumer Durable Loan</option>
+                            <option value="mortgage_loan">Mortgage Loan</option>
+                            <option value="wedding_loan">Wedding Loan</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Account Type</label>
+                        <select id="account_type" name="account_type" class="form-select" required>
+                            <option value="savings">Savings Account</option>
+                            <option value="checking">Checking Account</option>
+                            <option value="business">Business Account</option>
+                            <option value="student">Student Account</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Loan Amount (₹)</label>
+                        <input type="number" id="loan_amount" name="loan_amount" class="form-control" 
+                               placeholder="Enter loan amount" required onchange="calculateEMI()">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Loan Term (Months)</label>
+                        <select id="loan_term" name="loan_term" class="form-select" required onchange="calculateEMI()">
+                            <option value="3">3 Months</option>
+                            <option value="6">6 Months</option>
+                            <option value="9">9 Months</option>
+                            <option value="12">12 Months</option>
+                            <option value="15">15 Months</option>
+                            <option value="18">18 Months</option>
+                            <option value="21">21 Months</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Monthly Income (₹)</label>
+                        <input type="number" id="income" name="income" class="form-control" 
+                               placeholder="Enter monthly income" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Employment Status</label>
+                        <select id="employment_status" name="employment_status" class="form-select" required>
+                            <option value="employed">Employed</option>
+                            <option value="self-employed">Self-Employed</option>
+                            <option value="unemployed">Unemployed</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Loan Purpose</label>
+                    <textarea id="loan_purpose" name="loan_purpose" class="form-textarea" 
+                              placeholder="Please describe the purpose of your loan in detail..." required></textarea>
+                </div>
+
+                <div class="calculation-section">
+                    <h3 class="calculation-title">
+                        <i class="fas fa-calculator"></i>
+                        Loan Calculation
+                    </h3>
+                    <div class="calculation-grid">
+                        <div class="calculation-item">
+                            <div class="calculation-label">Monthly EMI</div>
+                            <div class="calculation-value">₹<span id="emi_amount_display">0.00</span></div>
+                            <input type="hidden" id="emi_amount" name="emi_amount">
+                        </div>
+                        <div class="calculation-item">
+                            <div class="calculation-label">Total Interest</div>
+                            <div class="calculation-value">₹<span id="interest_amount_display">0.00</span></div>
+                            <input type="hidden" id="interest_amount" name="interest_amount">
+                        </div>
+                        <div class="calculation-item">
+                            <div class="calculation-label">Total Payable</div>
+                            <div class="calculation-value">₹<span id="total_payable_display">0.00</span></div>
+                            <input type="hidden" id="total_payable" name="total_payable">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-paper-plane"></i>
+                        Submit Application
+                    </button>
+                    <button type="button" class="back-btn" onclick="window.history.back()">
+                        <i class="fas fa-arrow-left"></i>
+                        Go Back
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="features-section">
+            <h3 class="features-title">
+                <i class="fas fa-star"></i>
+                Why Choose Our Loans?
+            </h3>
+            <div class="features-grid">
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <div class="feature-content">
+                        <h4>Quick Approval</h4>
+                        <p>Get your loan approved within 24 hours with minimal documentation</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div class="feature-content">
+                        <h4>Low Interest Rates</h4>
+                        <p>Competitive interest rates starting from 8.5% per annum</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div class="feature-content">
+                        <h4>Secure & Safe</h4>
+                        <p>Bank-level security with 256-bit encryption for all transactions</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <div class="feature-content">
+                        <h4>24/7 Support</h4>
+                        <p>Round-the-clock customer support for all your queries</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced EMI calculation function
+        function calculateEMI() {
+            var loanAmount = parseFloat(document.getElementById("loan_amount").value);
+            var loanTerm = parseInt(document.getElementById("loan_term").value);
+
+            // Define different interest rates for different loan terms
+            var interestRates = {
+                3: 0.01,   // 1% per month for 3 months
+                6: 0.009,  // 0.9% per month for 6 months
+                9: 0.008,  // 0.8% per month for 9 months
+                12: 0.007, // 0.7% per month for 12 months
+                15: 0.006, // 0.6% per month for 15 months
+                18: 0.005, // 0.5% per month for 18 months
+                21: 0.0045 // 0.45% per month for 21 months
+            };
+
+            var interestRate = interestRates[loanTerm] || 0.01;
+
+            if (isNaN(loanAmount) || isNaN(loanTerm) || loanAmount <= 0 || loanTerm <= 0) {
+                // Reset displays
+                document.getElementById("emi_amount_display").textContent = "0.00";
+                document.getElementById("interest_amount_display").textContent = "0.00";
+                document.getElementById("total_payable_display").textContent = "0.00";
+                
+                // Reset hidden inputs
+                document.getElementById("emi_amount").value = "";
+                document.getElementById("interest_amount").value = "";
+                document.getElementById("total_payable").value = "";
+                return;
+            }
+
+            // EMI Calculation Formula
+            var emiAmount = (loanAmount * interestRate * Math.pow(1 + interestRate, loanTerm)) / 
+                           (Math.pow(1 + interestRate, loanTerm) - 1);
+
+            // Calculate the Interest Amount and Total Payable
+            var totalAmountPaid = emiAmount * loanTerm;
+            var interestAmount = totalAmountPaid - loanAmount;
+
+            // Update displays
+            document.getElementById("emi_amount_display").textContent = emiAmount.toFixed(2);
+            document.getElementById("interest_amount_display").textContent = interestAmount.toFixed(2);
+            document.getElementById("total_payable_display").textContent = totalAmountPaid.toFixed(2);
+
+            // Update hidden inputs
+            document.getElementById("emi_amount").value = emiAmount.toFixed(2);
+            document.getElementById("interest_amount").value = interestAmount.toFixed(2);
+            document.getElementById("total_payable").value = totalAmountPaid.toFixed(2);
+        }
+
+        // Initialize calculation on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            calculateEMI();
+        });
+    </script>
+</body>
+</html>
